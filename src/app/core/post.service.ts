@@ -1,6 +1,5 @@
 import { inject, Injectable, makeStateKey, PendingTasks, TransferState } from '@angular/core';
 import { Post } from './post.model';
-import { loadPosts } from './posts-source';
 
 /** Posts handed from the build-time render to the browser, so the page doesn't flash empty and refetch. */
 const POSTS = makeStateKey<(Omit<Post, 'published'> & { published: string })[]>('posts');
@@ -35,6 +34,8 @@ export class PostService {
     const done = this.pending.add();
     let posts: Post[];
     try {
+      // Loaded on demand: prerendered pages already carry the posts, so visitors rarely need the Firebase library.
+      const { loadPosts } = await import('./posts-source');
       posts = await loadPosts();
     } finally {
       done();
