@@ -21,6 +21,7 @@ export class SeoService {
 
   set(page: PageSeo): void {
     const url = SITE.url + (page.path === '/' ? '/' : page.path);
+    const shareImage = page.image || SITE.url + SITE.shareImage;
     this.title.setTitle(page.title);
 
     const tags: Record<string, string> = {
@@ -29,7 +30,9 @@ export class SeoService {
       'property:og:description': page.description,
       'property:og:url': url,
       'property:og:type': page.article ? 'article' : 'website',
-      'name:twitter:card': page.image ? 'summary_large_image' : 'summary',
+      'name:twitter:card': 'summary_large_image',
+      'property:og:image': shareImage,
+      'name:twitter:image': shareImage,
       'name:twitter:title': page.title,
       'name:twitter:description': page.description,
     };
@@ -37,8 +40,6 @@ export class SeoService {
       const [attr, name] = [key.slice(0, key.indexOf(':')), key.slice(key.indexOf(':') + 1)];
       this.meta.updateTag({ [attr]: name, content });
     }
-    this.optional('property', 'og:image', page.image);
-    this.optional('name', 'twitter:image', page.image);
     this.optional('property', 'article:published_time', page.article?.published.toISOString());
 
     this.canonical(url);
